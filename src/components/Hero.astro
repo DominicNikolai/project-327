@@ -1,64 +1,130 @@
-<div class='container'>
-  <div class='cube cube--1'>
-    <div class='side side--back'>
-      <div class='spot spot--back'></div>
-    </div>
-    <div class='side side--left'>
-      <div class='spot spot--left'></div>
-    </div>
-    <div class='side side--right'>
-      <div class='spot spot--right'></div>
-    </div>
-    <div class='side side--top'>
-      <div class='spot spot--top'></div>
-    </div>
-    <div class='side side--bottom'>
-      <div class='spot spot--bottom'></div>
-    </div>
-    <div class='side side--front'>
-      <div class='spot spot--front'></div>
-    </div>
-  </div>
+<svg
+  class='image'
+  width='1280'
+  height='720'
+  viewBox='0 0 1280 720'
+  xmlns='http://www.w3.org/2000/svg'
+  xmlns:xlink='http://www.w3.org/1999/xlink'
+>
+  <defs>
+    <filter id='distort'>
+      <feFlood
+        x='5%'
+        y='5%'
+        width='90%'
+        height='90%'
+        flood-color='green'
+        result='shape0'
+        id='shape0'></feFlood>
 
-  <div class='cube cube--2'>
-    <div class='side side--back'>
-      <div class='spot spot--back'></div>
-    </div>
-    <div class='side side--left'>
-      <div class='spot spot--left'></div>
-    </div>
-    <div class='side side--right'>
-      <div class='spot spot--right'></div>
-    </div>
-    <div class='side side--top'>
-      <div class='spot spot--top'></div>
-    </div>
-    <div class='side side--bottom'>
-      <div class='spot spot--bottom'></div>
-    </div>
-    <div class='side side--front'>
-      <div class='spot spot--front'></div>
-    </div>
-  </div>
+      <feTurbulence
+        type='turbulence'
+        baseFrequency='0.0015'
+        numOctaves='5'
+        seed='13'
+        result='noise1'
+        id='noise1'></feTurbulence>
 
-  <div class='cube cube--3'>
-    <div class='side side--back'>
-      <div class='spot spot--back'></div>
-    </div>
-    <div class='side side--left'>
-      <div class='spot spot--left'></div>
-    </div>
-    <div class='side side--right'>
-      <div class='spot spot--right'></div>
-    </div>
-    <div class='side side--top'>
-      <div class='spot spot--top'></div>
-    </div>
-    <div class='side side--bottom'>
-      <div class='spot spot--bottom'></div>
-    </div>
-    <div class='side side--front'>
-      <div class='spot spot--front'></div>
-    </div>
-  </div>
-</div>
+      <feColorMatrix
+        in='noise2'
+        id='moveNoise'
+        type='hueRotate'
+        result='moveNoise'
+        values='0'></feColorMatrix>
+
+      <feDisplacementMap
+        in='shape0'
+        in2='moveNoise'
+        scale='75'
+        result='shape1'
+        id='shape1'></feDisplacementMap>
+
+      <feTurbulence
+        type='turbulence'
+        baseFrequency='0.01'
+        numOctaves='2'
+        result='noise2'
+        id='noise2'></feTurbulence>
+      <feDisplacementMap
+        in2='moveNoise'
+        in='shape1'
+        scale='-30'
+        xChannelSelector='B'
+        yChannelSelector='G'
+        result='shape2'
+        id='shape2'></feDisplacementMap>
+
+      <feGaussianBlur in='shape2' result='shape2b' stdDeviation='0.5'
+      ></feGaussianBlur>
+
+      <feTurbulence
+        type='fractalNoise'
+        baseFrequency='0.05'
+        numOctaves='2'
+        result='noise3'
+        id='noise3'></feTurbulence>
+      <feDisplacementMap
+        in2='noise3'
+        in='shape2b'
+        scale='10'
+        result='shape3'
+        id='shape3'></feDisplacementMap>
+
+      <feComposite in='SourceGraphic' operator='in' result='image'></feComposite>
+
+      <feColorMatrix
+        type='matrix'
+        in='noise1'
+        values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 0'
+        result='goo'
+        id='goo'></feColorMatrix>
+
+      <feComposite in='image' in2='goo' operator='in' result='final'
+      ></feComposite>
+
+      <feDisplacementMap in2='goo' in='final' scale='20'></feDisplacementMap>
+    </filter>
+  </defs>
+  <image
+    filter='url(#distort)'
+    xlink:href='https://images.unsplash.com/photo-1638403338703-672ec4b3c19e?crop=entropy&cs=srgb&fm=jpg&ixid=MnwxNDU4OXwwfDF8cmFuZG9tfHx8fHx8fHx8MTYzODk1NTQyMw&ixlib=rb-1.2.1&q=85'
+    x='0'
+    y='0'
+    width='100%'
+    height='100%'
+  />
+</svg>
+
+<!-- <input type="range" min="0" max="1" step="0.01" value="0" readonly> -->
+
+<script>
+  import { gsap } from 'gsap';
+
+  gsap.to('#moveNoise', {
+    attr: {
+      values: 360
+    },
+    duration: 5,
+    ease: 'none',
+    repeat: -1
+  });
+
+  gsap.to('#goo', {
+    attr: {
+      values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -15'
+    },
+    duration: 2,
+    ease: 'none',
+    repeat: -1,
+    yoyo: true
+  });
+
+  // const goo = document.querySelector('#goo')
+  // document.querySelector('input').addEventListener('input', (e) => {
+  //   const input = e.currentTarget
+  //   const progress = input.value
+
+  //   const values = "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 " + (progress * -20)
+  //   goo.setAttribute('values', values)
+  // })
+</script>
